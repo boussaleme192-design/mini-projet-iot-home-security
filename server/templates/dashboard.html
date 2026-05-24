@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord - IDS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-speedometer2"></i> Tableau de bord</h2>
+    <span class="badge bg-success" id="live-badge">
+        <i class="bi bi-broadcast"></i> En direct
+    </span>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-danger h-100">
+            <div class="card-body">
+                <h6 class="text-secondary mb-1">Alertes totales</h6>
+                <p class="display-5 mb-0 fw-bold" id="stat-total">{{ stats.total_alerts }}</p>
+                <small class="text-muted">depuis le demarrage</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-warning h-100">
+            <div class="card-body">
+                <h6 class="text-secondary mb-1">Dernieres 24h</h6>
+                <p class="display-5 mb-0 fw-bold text-warning" id="stat-24h">{{ stats.alerts_24h }}</p>
+                <small class="text-muted">intrusions detectees</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-success h-100">
+            <div class="card-body">
+                <h6 class="text-secondary mb-1">Capteurs en ligne</h6>
+                <p class="display-5 mb-0 fw-bold text-success" id="stat-online">{{ stats.active_sensors }}</p>
+                <small class="text-muted">sur <span id="stat-total-sens">{{ stats.total_sensors }}</span> configures</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-info h-100">
+            <div class="card-body">
+                <h6 class="text-secondary mb-1">Etat systeme</h6>
+                <p class="display-5 mb-0 fw-bold text-info">OK</p>
+                <small class="text-muted">TLS + bcrypt actifs</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-clock-history"></i> Dernieres alertes</h5>
+        <a href="{{ url_for('alerts') }}" class="btn btn-sm btn-outline-light">Voir tout</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover table-striped mb-0" id="alerts-table">
+            <thead class="table-dark">
+                <tr>
+                    <th>Date / Heure</th>
+                    <th>Capteur</th>
+                    <th>Emplacement</th>
+                    <th>Type</th>
+                    <th>Severite</th>
+                    <th>Source</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for alert in recent %}
+                <tr>
+                    <td><code>{{ alert.received_at }}</code></td>
+                    <td><span class="badge bg-secondary">{{ alert.sensor_name }}</span></td>
+                    <td>{{ alert.sensor_location or '-' }}</td>
+                    <td><i class="bi bi-person-walking text-warning"></i> {{ alert.event_type }}</td>
+                    <td>
+                        {% if alert.severity == 'high' %}
+                            <span class="badge bg-danger">HAUTE</span>
+                        {% elif alert.severity == 'medium' %}
+                            <span class="badge bg-warning text-dark">MOYENNE</span>
+                        {% else %}
+                            <span class="badge bg-info text-dark">BASSE</span>
+                        {% endif %}
+                    </td>
+                    <td><small class="text-secondary">{{ alert.source_ip or '-' }}</small></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-secondary py-4">
+                        <i class="bi bi-shield-check"></i> Aucune alerte recente
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function refreshDashboard() {
+        try {
+            // --- 1. Rafraichir les 4 cartes de stats ---
+            const statsRes = await fetch("/api/stats", { credentials: "same-origin" });
+            if (statsRes.ok) {
+                const stats = await statsRes.json();
+                document.getElementById("stat-total").textContent      = stats.total_alerts;
+                document.getElementById("stat-24h").textContent        = stats.alerts_24h;
+                document.getElementById("stat-online").textContent     = stats.active_sensors;
+                document.getElementById("stat-total-sens").textContent = stats.total_sensors;
+            }
+
+            // --- 2. Rafraichir le tableau des alertes ---
+            const alertsRes = await fetch("{{ url_for('api_alerts') }}", { credentials: "same-origin" });
+            if (!alertsRes.ok) return;
+            const data = await alertsRes.json();
+            const tbody = document.querySelector("#alerts-table tbody");
+            if (!tbody) return;
+            const top = data.slice(0, 10);
+            tbody.innerHTML = top.length === 0
+                ? '<tr><td colspan="6" class="text-center text-secondary py-4"><i class="bi bi-shield-check"></i> Aucune alerte recente</td></tr>'
+                : top.map(a => `
+                    <tr>
+                        <td><code>${a.received_at}</code></td>
+                        <td><span class="badge bg-secondary">${a.sensor_name}</span></td>
+                        <td>${a.sensor_location || '-'}</td>
+                        <td><i class="bi bi-person-walking text-warning"></i> ${a.event_type}</td>
+                        <td>${a.severity === 'high'
+                            ? '<span class="badge bg-danger">HAUTE</span>'
+                            : a.severity === 'medium'
+                              ? '<span class="badge bg-warning text-dark">MOYENNE</span>'
+                              : '<span class="badge bg-info text-dark">BASSE</span>'}</td>
+                        <td><small class="text-secondary">${a.source_ip || '-'}</small></td>
+                    </tr>`).join('');
+        } catch (e) {
+            console.warn("refresh failed", e);
+        }
+    }
+    setInterval(refreshDashboard, 5000);
+</script>
+{% endblock %}

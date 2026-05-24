@@ -1,0 +1,7 @@
+# Wokwi project configuration (for the VSCode extension)
+# https://docs.wokwi.com/vscode/project-config
+
+[wokwi]
+version = 1
+firmware = 'intrusion-sensor.ino.bin'
+elf = 'intrusion-sensor.ino.elf'

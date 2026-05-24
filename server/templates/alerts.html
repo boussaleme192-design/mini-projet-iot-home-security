@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Alertes - IDS{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-bell-fill text-danger"></i> Historique des alertes</h2>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="table-dark sticky-top">
+                    <tr>
+                        <th>#</th>
+                        <th>Date / Heure (UTC)</th>
+                        <th>Capteur</th>
+                        <th>Emplacement</th>
+                        <th>Evenement</th>
+                        <th>Severite</th>
+                        <th>Valeur brute</th>
+                        <th>IP source</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for alert in alerts %}
+                    <tr>
+                        <td>{{ alert.id }}</td>
+                        <td><code>{{ alert.received_at }}</code></td>
+                        <td><span class="badge bg-secondary">{{ alert.sensor_name }}</span></td>
+                        <td>{{ alert.sensor_location or '-' }}</td>
+                        <td><i class="bi bi-person-walking text-warning"></i> {{ alert.event_type }}</td>
+                        <td>
+                            {% if alert.severity == 'high' %}
+                                <span class="badge bg-danger">HAUTE</span>
+                            {% elif alert.severity == 'medium' %}
+                                <span class="badge bg-warning text-dark">MOYENNE</span>
+                            {% else %}
+                                <span class="badge bg-info text-dark">BASSE</span>
+                            {% endif %}
+                        </td>
+                        <td><small class="text-secondary">{{ alert.raw_value or '-' }}</small></td>
+                        <td><small class="text-secondary">{{ alert.source_ip or '-' }}</small></td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-secondary py-5">
+                            <i class="bi bi-shield-check" style="font-size: 2rem;"></i>
+                            <p class="mt-2 mb-0">Aucune alerte enregistree pour le moment.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

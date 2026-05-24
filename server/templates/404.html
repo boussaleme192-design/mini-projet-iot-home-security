@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Page introuvable - IDS{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-1 text-danger">404</h1>
+    <p class="lead">La page demandee n'existe pas.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-danger">
+        <i class="bi bi-house"></i> Retour a l'accueil
+    </a>
+</div>
+{% endblock %}

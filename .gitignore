@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.venv/
+venv/
+
+# Local config & secrets
+.env
+
+# TLS material (regenerated locally)
+server/cert.pem
+server/key.pem
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE
+.vscode/
+.idea/
+
+# Build artefacts
+*.bin
+*.elf
+build/

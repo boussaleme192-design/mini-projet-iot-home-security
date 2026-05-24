@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Connexion - IDS{% endblock %}
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="col-md-5 col-lg-4">
+        <div class="card border-danger shadow-lg">
+            <div class="card-body p-4">
+                <div class="text-center mb-4">
+                    <i class="bi bi-shield-lock-fill text-danger" style="font-size: 3rem;"></i>
+                    <h3 class="mt-2">IDS Home Security</h3>
+                    <p class="text-secondary small">Acces administrateur uniquement</p>
+                </div>
+                <form method="post" novalidate>
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Identifiant</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input type="text" class="form-control" id="username" name="username"
+                                   required autofocus autocomplete="username">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Mot de passe</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-key"></i></span>
+                            <input type="password" class="form-control" id="password" name="password"
+                                   required autocomplete="current-password">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-danger w-100">
+                        <i class="bi bi-box-arrow-in-right"></i> Se connecter
+                    </button>
+                </form>
+                <hr class="my-4">
+                <p class="text-secondary small text-center mb-0">
+                    Connexion securisee TLS + bcrypt
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
